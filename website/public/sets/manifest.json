@@ -636,22 +636,42 @@
     "neo": {
       "augmented": null,
       "card_data": {
-        "bytes": 75675,
-        "sha256": "84c5f5756c8b7c3266bf5591703750ad37004f6b1c1842bbc162fb140628c5d7",
+        "bytes": 73164,
+        "sha256": "dbd8be8a6fa423ad3624f138cc4e234110dd8f8ee19ce8587fd8eeec6a64026c",
         "url": "https://www.draftomen.com/card-data/neo.json.gz"
       },
       "name": "Kamigawa: Neon Dynasty",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        },
+        "traddraft": {
+          "maturity": "early"
+        }
+      }
     },
     "one": {
       "augmented": null,
       "card_data": {
-        "bytes": 48223,
-        "sha256": "a495367a1212b6dbf4624be39204484a9769b550403ee23b6a31385b257fd5d1",
+        "bytes": 49165,
+        "sha256": "750b3f281de847bf36fbaeae6d478fad2b15d8b2e86f3c41f5637af9fad1bb1e",
         "url": "https://www.draftomen.com/card-data/one.json.gz"
       },
       "name": "Phyrexia: All Will Be One",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        },
+        "traddraft": {
+          "maturity": "early"
+        }
+      }
     },
     "otj": {
       "augmented": null,
