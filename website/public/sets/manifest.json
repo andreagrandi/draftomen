@@ -167,8 +167,8 @@
     "ecl": {
       "augmented": null,
       "card_data": {
-        "bytes": 49587,
-        "sha256": "87df127d4aba8f165f56bcb2c9b8e5954cf4e7178d614255b08570899c9bc710",
+        "bytes": 52802,
+        "sha256": "5ba51e704a57c9fbba899175e5ae7f67f18c7f8d0a3894773e178d99e6f01248",
         "url": "https://www.draftomen.com/card-data/ecl.json.gz"
       },
       "name": "Lorwyn Eclipsed",
