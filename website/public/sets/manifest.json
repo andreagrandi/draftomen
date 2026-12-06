@@ -718,7 +718,14 @@
         "url": "https://www.draftomen.com/card-data/rix.json.gz"
       },
       "name": "Rivals of Ixalan",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        }
+      }
     },
     "rna": {
       "augmented": null,
@@ -728,7 +735,14 @@
         "url": "https://www.draftomen.com/card-data/rna.json.gz"
       },
       "name": "Ravnica Allegiance",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        }
+      }
     },
     "sir": {
       "augmented": null,
