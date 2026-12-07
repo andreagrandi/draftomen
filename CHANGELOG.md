@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- The Scryfall card database build reads the mana value of a reversible card,
+  such as the double-sided Plains, from its front face. Scryfall gives these
+  cards no top-level `cmc`, so one of them made the whole build fail and the
+  scheduled profile refresh failed for every set.
 - A card whose grade is borrowed from a reprint in another set now says so. The
   pick table shows "From DMU*" in the Source column, the app and the TUI name
   the set in the card details, and the explanation reads "DMU reprint GIH win

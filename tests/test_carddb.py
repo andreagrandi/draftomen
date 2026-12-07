@@ -153,6 +153,45 @@ def test_card_info_power_toughness_round_trip_preserves_text() -> None:
         CardInfo.from_json(data={**card.to_json(), "power": 2})
 
 
+def test_scryfall_reversible_card_reads_mana_value_from_front_face() -> None:
+    face = {
+        "name": "Fixture Plains",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Basic Land — Plains",
+        "colors": [],
+    }
+    card = {
+        "arena_id": 9102,
+        "name": "Fixture Plains // Fixture Plains",
+        "layout": "reversible_card",
+        "cmc": None,
+        "mana_cost": None,
+        "type_line": None,
+        "rarity": "common",
+        "card_faces": [face, {**face, "cmc": 1.0}],
+    }
+
+    database = build_card_database_from_scryfall_cards(cards=(card,))
+
+    plains = database.lookup(grp_id=9102)
+    assert plains.mana_value == 0.0
+    assert plains.type_line == "Basic Land — Plains // Basic Land — Plains"
+
+
+def test_scryfall_card_without_any_mana_value_fails() -> None:
+    card = {
+        "arena_id": 9103,
+        "name": "No Mana Value",
+        "colors": [],
+        "rarity": "common",
+        "type_line": "Creature",
+    }
+
+    with pytest.raises(CardDatabaseError, match="card 9103.cmc"):
+        build_card_database_from_scryfall_cards(cards=(card,))
+
+
 def test_scryfall_malformed_present_faces_fail() -> None:
     card = {
         "arena_id": 9100,
