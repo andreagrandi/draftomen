@@ -1407,9 +1407,13 @@ def _card_info_from_scryfall(*, card: Mapping[str, Any]) -> CardInfo | None:
 
     grp_id = _required_int(arena_id, field_name="arena_id")
     name = _required_str(card.get("name"), field_name=f"card {grp_id}.name")
-    mana_value = _required_float(card.get("cmc"), field_name=f"card {grp_id}.cmc")
     rarity = _required_str(card.get("rarity"), field_name=f"card {grp_id}.rarity")
     faces = _scryfall_faces(card=card, grp_id=grp_id)
+    # Reversible cards carry cmc only on their faces, so use the front face.
+    cmc = card.get("cmc")
+    if cmc is None and faces:
+        cmc = faces[0].mana_value
+    mana_value = _required_float(cmc, field_name=f"card {grp_id}.cmc")
     type_line = _optional_source_text(card.get("type_line"))
     if type_line is None:
         type_line = _combined_face_type_line(faces=faces)
