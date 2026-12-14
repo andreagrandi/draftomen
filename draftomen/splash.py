@@ -8,8 +8,9 @@ import re
 import statistics
 from dataclasses import dataclass
 
-from draftomen.carddb import CardDatabase, CardInfo, land_mana_colors_from_faces
+from draftomen.carddb import CardDatabase, CardInfo
 from draftomen.config import DECK_BUILDER, SPLASH, DeckBuilderConfig, SplashConfig
+from draftomen.land_mana import land_mana_colors
 from draftomen.set_profile import SetProfile, empirical_card_ratings
 from draftomen.seventeen import SeventeenLandsData
 
@@ -723,22 +724,6 @@ def _fixing_counts(
                 counts[color] += 1
 
     return counts
-
-
-def land_mana_colors(*, card: CardInfo) -> tuple[str, ...]:
-    """Return the colours a land itself can produce, in WUBRG order.
-    Ignores mana from tokens or granted abilities that Scryfall also lists.
-    """
-    if card.faces:
-        sides = [(face.type_line or "", face.oracle_text or "") for face in card.faces]
-    else:
-        sides = [
-            (card.type_line or " ".join(card.types), card.oracle_text or ""),
-        ]
-    land_sides = [side for side in sides if "Land" in side[0]]
-    return land_mana_colors_from_faces(
-        land_sides=land_sides, produced_mana=card.produced_mana
-    )
 
 
 def _active_splash_color(

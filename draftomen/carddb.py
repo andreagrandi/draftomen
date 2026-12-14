@@ -10,7 +10,6 @@ import io
 import json
 import os
 import platform
-import re
 import tempfile
 import urllib.error
 import urllib.parse
@@ -2421,51 +2420,6 @@ def _arena_mana_symbol_tuple(value: Any, *, field_name: str) -> tuple[str, ...]:
             ) from error
 
     return _ordered_unique_colors(colors=colors)
-
-
-_BASIC_LAND_TYPE_COLORS = (
-    ("Plains", "W"),
-    ("Island", "U"),
-    ("Swamp", "B"),
-    ("Mountain", "R"),
-    ("Forest", "G"),
-)
-_QUOTED_TEXT_RE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
-_ADD_CLAUSE_RE = re.compile(r":\s*Add ([^.\n]*)", re.IGNORECASE)
-_FLEXIBLE_MANA_RE = re.compile(
-    r"any color|chosen color|any type|any one color|any combination of colors",
-    re.IGNORECASE,
-)
-
-
-def land_mana_colors_from_faces(
-    *, land_sides: list[tuple[str, str]], produced_mana: tuple[str, ...]
-) -> tuple[str, ...]:
-    """Read a land's own colors from (type line, rules text) pairs.
-
-    Use the reported colors for flexible or unknown abilities. A recognized
-    colorless ability can legitimately leave no colors after removing quotes.
-    """
-    ordered_produced = _ordered_unique_colors(colors=produced_mana)
-    if not land_sides:
-        return ordered_produced
-
-    found: set[str] = set()
-    for type_line, text in land_sides:
-        side_colors = {
-            color
-            for land_type, color in _BASIC_LAND_TYPE_COLORS
-            if re.search(rf"\b{land_type}\b", type_line)
-        }
-        clauses = _ADD_CLAUSE_RE.findall(_QUOTED_TEXT_RE.sub("", text))
-        if not clauses and not side_colors:
-            return ordered_produced
-        for clause in clauses:
-            if _FLEXIBLE_MANA_RE.search(clause):
-                return ordered_produced
-            side_colors.update(re.findall(r"\{([WUBRG])\}", clause))
-        found |= side_colors
-    return _ordered_unique_colors(colors=found)
 
 
 def _produced_mana_tuple(value: Any, *, field_name: str) -> tuple[str, ...]:

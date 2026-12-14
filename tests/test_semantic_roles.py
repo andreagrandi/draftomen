@@ -593,10 +593,50 @@ def test_land_roles_ignore_mana_from_created_tokens() -> None:
     assert _roles(result).isdisjoint({Role.MANA_PRODUCER, Role.FIXING})
 
 
+def test_colorless_land_has_no_colored_mana_roles() -> None:
+    result = classify_card(
+        {
+            "name": "Wastes",
+            "type_line": "Basic Land",
+            "oracle_text": "{T}: Add {C}.",
+            "produced_mana": ["C"],
+        }
+    )
+    assert not result.unknown_reports
+    assert _roles(result).isdisjoint({Role.MANA_PRODUCER, Role.FIXING})
+
+
+def test_colorless_mana_does_not_make_a_single_color_land_fixing() -> None:
+    result = classify_card(
+        {
+            "name": "Pain Land",
+            "type_line": "Land",
+            "oracle_text": "{T}: Add {C}.\n{T}: Add {R}.",
+            "produced_mana": ["C", "R"],
+        }
+    )
+    assert Role.FIXING not in _roles(result)
+    producer = next(a for a in result.assignments if a.role == Role.MANA_PRODUCER)
+    assert producer.produced_resources is not None
+    assert producer.produced_resources.resources == ("R",)
+
+
+def test_land_roles_use_full_type_line_with_incomplete_subtypes() -> None:
+    result = classify_card(
+        {
+            "name": "Typed Dual",
+            "type_line": "Land — Swamp Forest",
+            "subtypes": ["Swamp"],
+        }
+    )
+    assert {Role.MANA_PRODUCER, Role.FIXING} <= _roles(result)
+
+
 @pytest.mark.parametrize(
     ("type_line", "text", "produced", "expected"),
     [
         ("Land — Swamp Forest", "", (), ("B", "G")),
+        ("Land — Swamp Forest", "({T}: Add {B} or {G}.)", (), ("B", "G")),
         ("Land", "{T}: Add one mana of the chosen color.", ("W", "G"), ("G", "W")),
         ("Land", "{T}: Add {U} or {R}.", ("U", "R", "G"), ("R", "U")),
     ],

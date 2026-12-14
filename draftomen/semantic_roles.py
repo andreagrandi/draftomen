@@ -18,12 +18,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, TypeAlias
 
-from draftomen.carddb import (
-    CardFace,
-    CardInfo,
-    UNKNOWN_SOURCE_PROVENANCE,
-    land_mana_colors_from_faces,
-)
+from draftomen.carddb import CardFace, CardInfo, UNKNOWN_SOURCE_PROVENANCE
+from draftomen.land_mana import land_mana_colors_from_sides, land_side
 
 ROLE_SCHEMA_VERSION = 6
 CLASSIFIER_VERSION = "1.6"
@@ -214,7 +210,7 @@ _ROLE_DEFINITIONS: dict[Role, str] = {
     Role.HONE_COUNTER_SOURCE: "Places hone counters on equipment you control under its stated timing and quantity.",
     Role.HONE_EQUIPMENT_PAYOFF: "Turns each hone counter on equipment into power for its equipped creature.",
     # Lands and mana
-    Role.MANA_PRODUCER: "Produces mana according to the card text or metadata.",
+    Role.MANA_PRODUCER: "Produces mana of a color as a land, or produces mana as a nonland card.",
     Role.FIXING: "Produces more than one color or resource, or is a nonland card of more than one color that produces mana.",
     Role.RAMP: "Puts an extra land onto the battlefield, or produces net-positive mana as a nonland permanent.",
     Role.EXTRA_LAND_ENABLER: "Lets you play an additional land each turn.",
@@ -1715,11 +1711,12 @@ def _infer_assignments_single(
 
     # A land's reported mana can include abilities granted to tokens.
     produced = _string_tuple(mapping.get("produced_mana", ()), "produced_mana")
-    is_land = "land" in types
-    if is_land:
-        produced = land_mana_colors_from_faces(
-            land_sides=[(" ".join(subtypes) or type_line, text)],
-            produced_mana=produced,
+    side = land_side(
+        type_line=type_line, types=types, subtypes=subtypes, oracle_text=text
+    )
+    if side is not None:
+        produced = land_mana_colors_from_sides(
+            land_sides=[side], produced_mana=produced
         )
     if produced:
         resources = ProducedResources(resources=produced)
@@ -1728,12 +1725,19 @@ def _infer_assignments_single(
             confidence=0.92,
             parameters=resources,
             why="land produces colored mana"
-            if is_land
+            if side is not None
             else "metadata declares produced resources",
         )
         colors = _string_tuple(mapping.get("colors", ()), "colors")
-        if len(set(produced)) > 1 or (not is_land and len(colors) > 1):
-            role(Role.FIXING, confidence=0.85, parameters=resources, why="mana metadata supports multiple colors")
+        if len(set(produced)) > 1 or (side is None and len(colors) > 1):
+            role(
+                Role.FIXING,
+                confidence=0.85,
+                parameters=resources,
+                why="land produces multiple colors"
+                if side is not None
+                else "mana metadata supports multiple colors",
+            )
     if re.search(r"search your library for .*basic land|put .*land card .*battlefield", lower):
         role(Role.RAMP, confidence=0.77, why="puts an additional land into play")
     elif (
