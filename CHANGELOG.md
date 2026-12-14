@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Pick recommendations and the pool's fixing count now use the colors a land
+  can produce itself. A land such as Gaseous Anomaly no longer gets credit
+  for mana produced by a token it creates. (#1086)
 - The Scryfall card database build reads the mana value of a reversible card,
   such as the double-sided Plains, from its front face. Scryfall gives these
   cards no top-level `cmc`, so one of them made the whole build fail and the

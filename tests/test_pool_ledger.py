@@ -319,6 +319,22 @@ def test_tap_target_uses_temporary_bucket_and_profile_confidence() -> None:
 
 
 
+def test_fixing_count_excludes_token_mana() -> None:
+    token_land = replace(
+        _land_card(1, colors=(), produced_mana=tuple("WUBRG")),
+        oracle_text='{T}: Add {C}.\n{5}: Create a token with "{T}: Add one mana of any color."',
+    )
+    dual = replace(
+        _land_card(2, colors=(), produced_mana=("U", "G")),
+        oracle_text="{T}: Add {U} or {G}.",
+    )
+    ledger = evaluate_completed_pool_role_ledger(
+        final_pool=(1, 1, 2), card_database=_database(token_land, dual)
+    )
+
+    assert ledger.fixing_count == 1
+
+
 def test_cut_count_excludes_projected_nonbasic_lands() -> None:
     cards = tuple(_card(index, colors=("W",)) for index in range(1, 24))
     land = _land_card(24, colors=("W",))
