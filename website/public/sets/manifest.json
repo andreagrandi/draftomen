@@ -130,8 +130,8 @@
     "dom": {
       "augmented": null,
       "card_data": {
-        "bytes": 44532,
-        "sha256": "105ef4adeedae5f73c63af2a109768f67c31fb7372671554a365ec6f751da3bb",
+        "bytes": 44563,
+        "sha256": "a5329dcb9c6293157e15a64142b66920e604216cadcd1716d1b4f3e98ce44760",
         "url": "https://www.draftomen.com/card-data/dom.json.gz"
       },
       "name": "Dominaria",
