@@ -867,8 +867,8 @@
     "trk": {
       "augmented": null,
       "card_data": {
-        "bytes": 64708,
-        "sha256": "4c9bc37a02e3df804319cf56200eed9b3a3585002309e2e0b955475c80c02ee6",
+        "bytes": 64711,
+        "sha256": "ce65ddd5bb511109290b968fc96535f32d2e8aaccddc343af91f3b999209ea3e",
         "url": "https://www.draftomen.com/card-data/trk.json.gz"
       },
       "name": "Star Trek",
