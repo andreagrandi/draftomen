@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from draftomen.carddb import CardDatabase, CardFace, CardInfo
-from draftomen.splash import infer_splash_state, land_mana_colors
+from draftomen.land_mana import land_mana_colors
+from draftomen.splash import infer_splash_state
 
 
 def _land(
@@ -103,6 +104,19 @@ def test_modal_land_unions_colors_of_both_faces() -> None:
     )
 
     assert land_mana_colors(card=card) == ("B", "R")
+
+
+def test_spell_face_does_not_supply_land_colors() -> None:
+    card = _land(
+        name="Mana Elf // Forest",
+        produced_mana=("U", "G"),
+        faces=(
+            CardFace(type_line="Creature — Elf", oracle_text="{T}: Add {U}."),
+            CardFace(type_line="Land — Forest"),
+        ),
+    )
+
+    assert land_mana_colors(card=card) == ("G",)
 
 
 def test_shock_land_reads_colors_from_basic_land_types() -> None:

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Callable, Iterable, Mapping, TypeAlias
 from draftomen.carddb import CardDatabase, CardInfo
 from draftomen.config import COLOR_PAIRS, COLOR_TRIADS, DECK_BUILDER, SPLASH
 from draftomen.draft_format import DraftRules, QUICK_RULES
+from draftomen.land_mana import land_mana_colors
 from draftomen.semantic_roles import Role, RoleAssignment, resolve_card_roles
 from draftomen.seventeen import SeventeenLandsData
 from draftomen.splash import (
@@ -19,7 +20,6 @@ from draftomen.splash import (
     SplashState,
     card_is_castable_in_pair,
     infer_splash_state,
-    land_mana_colors,
     splash_requirement,
 )
 
