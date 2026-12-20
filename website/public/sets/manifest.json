@@ -769,7 +769,17 @@
         "url": "https://www.draftomen.com/card-data/snc.json.gz"
       },
       "name": "Streets of New Capenna",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        },
+        "traddraft": {
+          "maturity": "early"
+        }
+      }
     },
     "sos": {
       "augmented": null,
@@ -802,7 +812,17 @@
         "url": "https://www.draftomen.com/card-data/stx.json.gz"
       },
       "name": "Strixhaven: School of Mages",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        },
+        "traddraft": {
+          "maturity": "early"
+        }
+      }
     },
     "tdm": {
       "augmented": null,
