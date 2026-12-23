@@ -932,8 +932,8 @@
         }
       },
       "card_data": {
-        "bytes": 64021,
-        "sha256": "723fa52c208c07d690dfd4449c0b9074524c4e0df6cc4d5029954bb07cd06a1c",
+        "bytes": 64042,
+        "sha256": "f095f8a7201f07b9314d56d94cbdd5a5433796ad9e46a8118b63c9ffb4791f40",
         "url": "https://www.draftomen.com/card-data/woe.json.gz"
       },
       "name": "Wilds of Eldraine",
