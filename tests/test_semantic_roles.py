@@ -577,6 +577,108 @@ def test_token_ordering_fixings_and_ramp_boundaries() -> None:
     assert Role.RAMP not in _roles(classify_card(rows["role-land"]))
 
 
+def test_land_roles_ignore_mana_from_created_tokens() -> None:
+    result = classify_card(
+        {
+            "name": "Token Land",
+            "type_line": "Land",
+            "produced_mana": list("WUBRG"),
+            "oracle_text": (
+                "{T}: Add {C}.\n{5}, Sacrifice this land: Create a token with "
+                '"{T}: Add one mana of any color."'
+            ),
+        }
+    )
+    assert not result.unknown_reports
+    assert _roles(result).isdisjoint({Role.MANA_PRODUCER, Role.FIXING})
+
+
+def test_colorless_land_has_no_colored_mana_roles() -> None:
+    result = classify_card(
+        {
+            "name": "Wastes",
+            "type_line": "Basic Land",
+            "oracle_text": "{T}: Add {C}.",
+            "produced_mana": ["C"],
+        }
+    )
+    assert not result.unknown_reports
+    assert _roles(result).isdisjoint({Role.MANA_PRODUCER, Role.FIXING})
+
+
+def test_colorless_mana_does_not_make_a_single_color_land_fixing() -> None:
+    result = classify_card(
+        {
+            "name": "Pain Land",
+            "type_line": "Land",
+            "oracle_text": "{T}: Add {C}.\n{T}: Add {R}.",
+            "produced_mana": ["C", "R"],
+        }
+    )
+    assert Role.FIXING not in _roles(result)
+    producer = next(a for a in result.assignments if a.role == Role.MANA_PRODUCER)
+    assert producer.produced_resources is not None
+    assert producer.produced_resources.resources == ("R",)
+
+
+def test_land_roles_use_full_type_line_with_incomplete_subtypes() -> None:
+    result = classify_card(
+        {
+            "name": "Typed Dual",
+            "type_line": "Land — Swamp Forest",
+            "subtypes": ["Swamp"],
+        }
+    )
+    assert {Role.MANA_PRODUCER, Role.FIXING} <= _roles(result)
+
+
+@pytest.mark.parametrize(
+    ("type_line", "text", "produced", "expected"),
+    [
+        ("Land — Swamp Forest", "", (), ("B", "G")),
+        ("Land — Swamp Forest", "({T}: Add {B} or {G}.)", (), ("B", "G")),
+        ("Land", "{T}: Add one mana of the chosen color.", ("W", "G"), ("G", "W")),
+        ("Land", "{T}: Add {U} or {R}.", ("U", "R", "G"), ("R", "U")),
+    ],
+)
+def test_land_roles_use_only_colors_the_land_produces(
+    type_line: str, text: str, produced: tuple[str, ...], expected: tuple[str, ...]
+) -> None:
+    result = classify_card(
+        {
+            "name": "Dual Land",
+            "type_line": type_line,
+            "oracle_text": text,
+            "produced_mana": produced,
+        }
+    )
+    assert {Role.MANA_PRODUCER, Role.FIXING} <= _roles(result)
+    for assignment in result.assignments:
+        if assignment.role in {Role.MANA_PRODUCER, Role.FIXING}:
+            assert assignment.produced_resources is not None
+            assert assignment.produced_resources.resources == expected
+
+
+def test_multicolored_land_face_with_one_mana_color_is_not_fixing() -> None:
+    result = classify_card(
+        {
+            "name": "Spell // Land",
+            "layout": "modal_dfc",
+            "faces": [
+                {"type_line": "Instant", "oracle_text": "Draw a card."},
+                {
+                    "type_line": "Land",
+                    "oracle_text": "{T}: Add {U}.",
+                    "colors": ["U", "G"],
+                    "produced_mana": ["U", "G"],
+                },
+            ],
+        }
+    )
+    assert {Role.DRAW, Role.MANA_PRODUCER} <= _roles(result)
+    assert Role.FIXING not in _roles(result)
+
+
 def test_typed_thresholds_and_textual_power_values() -> None:
     rows = _fixtures()
     second = classify_card(rows["role-spell-second"])
