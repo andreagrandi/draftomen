@@ -827,12 +827,19 @@
     "thb": {
       "augmented": null,
       "card_data": {
-        "bytes": 49221,
-        "sha256": "e5deef40e383edef7bf0c0c777bdc4c138935ec06968653a095e303591040633",
+        "bytes": 49232,
+        "sha256": "3782430db08b2c08e2d5d44fa8cf9ba1cee88dab06b723f47577b2d8076cc861",
         "url": "https://www.draftomen.com/card-data/thb.json.gz"
       },
       "name": "Theros Beyond Death",
-      "profiles": {}
+      "profiles": {
+        "premierdraft": {
+          "maturity": "early"
+        },
+        "quickdraft": {
+          "maturity": "early"
+        }
+      }
     },
     "tla": {
       "augmented": null,
