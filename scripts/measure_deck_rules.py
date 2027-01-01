@@ -20,8 +20,8 @@ import numpy as np
 
 from draftomen.card_data_client import CardDataClient, CardDataClientError
 from draftomen.carddb import CardInfo
+from draftomen.land_mana import land_mana_colors
 from draftomen.seventeen import GRADE_LABELS, load_cached_17lands_data
-from draftomen.splash import land_mana_colors
 
 COLORS = "WUBRG"
 WIN_CUTOFFS: dict[str, int] = {"PremierDraft": 7, "PickTwoDraft": 4}
